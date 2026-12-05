@@ -10,8 +10,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import com.vegamstories.app.domain.model.ReadingProgress
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -32,6 +30,9 @@ import com.vegamstories.app.domain.usecase.SetContentLanguageUseCase
 import com.vegamstories.app.presentation.home.HomeContent
 import com.vegamstories.app.presentation.home.HomeScreen
 import com.vegamstories.app.presentation.home.HomeUiState
+import com.vegamstories.app.presentation.streak.StreakViewModel
+import com.vegamstories.app.testutil.FakeLeaderboardRepository
+import com.vegamstories.app.testutil.FakeStreakRepository
 import com.vegamstories.app.presentation.home.HomeViewModel
 import com.vegamstories.app.presentation.preview.PreviewTheme
 import com.vegamstories.app.testutil.FakeContentLanguageRepository
@@ -137,14 +138,6 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `a story already read shows the green tick, one not read doesn't`() {
-        val read = testStory("moral-1").copy(progress = ReadingProgress("moral-1", lastPageIndex = 2, totalPages = 3, isCompleted = true, updatedAt = 0L))
-        show(loaded.copy(stories = listOf(read, testStory("moral-2"))))
-
-        assertEquals(1, compose.onAllNodesWithContentDescription(text(R.string.read_badge)).fetchSemanticsNodes().size)
-    }
-
-    @Test
     fun `continue reading opens the story left unfinished`() {
         show(loaded.copy(continueReading = testStory("moral-1", opened = true)))
 
@@ -218,7 +211,7 @@ class HomeScreenTest {
         )
 
         compose.setContent {
-            PreviewTheme { HomeScreen(onStoryClick = {}, onSearchClick = {}, onShowMessage = {}, viewModel = viewModel) }
+            PreviewTheme { HomeScreen(onStoryClick = {}, onSearchClick = {}, onShowMessage = {}, viewModel = viewModel, streakViewModel = StreakViewModel(FakeStreakRepository(), FakeLeaderboardRepository())) }
         }
         compose.waitForIdle()
 

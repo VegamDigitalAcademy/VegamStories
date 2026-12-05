@@ -19,6 +19,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import com.vegamstories.app.presentation.onboarding.IntroScreen
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.Crossfade
 import com.vegamstories.app.presentation.LocalSplashDone
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
@@ -56,7 +63,8 @@ class MainActivity : AppCompatActivity() {
         installSplashScreen().apply {
             setKeepOnScreenCondition {
                 SystemClock.uptimeMillis() < splashUntil ||
-                    viewModel.themeMode.value == null || viewModel.needsStoryLanguage.value == null
+                    viewModel.themeMode.value == null || viewModel.needsStoryLanguage.value == null ||
+                    viewModel.showIntro.value == null
             }
             // Android 12+ takes the splash away itself, with its own short exit. Asking to do it here
             // (setOnExitAnimationListener) makes Android hand the app a copy of the splash, and in the
@@ -90,36 +98,54 @@ class MainActivity : AppCompatActivity() {
             }
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
             val needsStoryLanguage by viewModel.needsStoryLanguage.collectAsStateWithLifecycle()
+            val showIntro by viewModel.showIntro.collectAsStateWithLifecycle()
+            // Once decided, kept for this launch: the intro goes when it's done, not when the flag saves.
+            var playingIntro by remember { mutableStateOf<Boolean?>(null) }
+            LaunchedEffect(showIntro) { if (playingIntro == null && showIntro != null) playingIntro = showIntro }
             // Wait for the saved choices so a "Dark" user never sees a light flash, and the
             // language screen never flashes up for someone who already chose.
             val mode = themeMode
             val firstLaunch = needsStoryLanguage
-            if (mode != null && firstLaunch != null) {
+            val intro = playingIntro
+            if (mode != null && firstLaunch != null && intro != null) {
                 val darkTheme = when (mode) {
                     ThemeMode.SYSTEM -> isSystemInDarkTheme() // follows the phone, live
                     ThemeMode.LIGHT -> false
                     ThemeMode.DARK -> true
                 }
 
-                // Status/navigation bar icons must match the app theme, not the phone's.
-                DisposableEffect(darkTheme) {
+                // Status/navigation bar icons must match the app theme, not the phone's (the intro is light).
+                val darkBars = darkTheme && !intro
+                DisposableEffect(darkBars) {
                     enableEdgeToEdge(
-                        statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkTheme },
-                        navigationBarStyle = SystemBarStyle.auto(LightScrim, DarkScrim) { darkTheme },
+                        statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { darkBars },
+                        navigationBarStyle = SystemBarStyle.auto(LightScrim, DarkScrim) { darkBars },
                     )
                     onDispose {}
                 }
 
                 MyApplicationTheme(darkTheme = darkTheme) {
                     CompositionLocalProvider(LocalSplashDone provides splashDone) {
-                    if (firstLaunch) {
-                        // Once, before Home. A shortcut tapped meanwhile stays pending and opens after.
-                        StoryLanguageScreen()
-                    } else {
-                        VegamApp(
-                            shortcutTarget = shortcutTarget,
-                            onShortcutHandled = { shortcutTarget = null },
-                        )
+                    // The intro (first launch only) fades into the app.
+                    Crossfade(targetState = intro, animationSpec = tween(INTRO_FADE_MS), label = "intro") { introNow ->
+                        when {
+                            // Starts once the splash has gone, so none of it plays behind the splash.
+                            introNow -> if (splashDone) {
+                                LaunchedEffect(Unit) { viewModel.onIntroStarted() }
+                                IntroScreen(onDone = {
+                                    viewModel.onIntroDone()
+                                    playingIntro = false
+                                })
+                            } else {
+                                Box(Modifier.fillMaxSize().background(IntroCream))
+                            }
+                            // Once, before Home. A shortcut tapped meanwhile stays pending and opens after.
+                            firstLaunch -> StoryLanguageScreen()
+                            else -> VegamApp(
+                                shortcutTarget = shortcutTarget,
+                                onShortcutHandled = { shortcutTarget = null },
+                            )
+                        }
                     }
                     }
                 }
@@ -150,6 +176,12 @@ class MainActivity : AppCompatActivity() {
         /** The splash fading into the app on Android 11 and older: how long, and how much the logo grows. */
         private const val SPLASH_EXIT_MS = 320L
         private const val SPLASH_EXIT_SCALE = 1.18f
+
+        /** The intro fading into the app. */
+        const val INTRO_FADE_MS = 400
+
+        /** The intro video's background, shown while the splash goes. */
+        val IntroCream = androidx.compose.ui.graphics.Color(0xFFFFF8EC)
 
         // Same scrims the platform uses for 3-button navigation bars.
         val LightScrim = Color.argb(0xe6, 0xFF, 0xFF, 0xFF)

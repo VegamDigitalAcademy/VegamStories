@@ -7,6 +7,7 @@ import kotlinx.coroutines.CancellationException
 import com.vegamstories.app.core.logging.SharedLogs
 import com.vegamstories.app.core.logging.LogExporter
 import com.vegamstories.app.core.logging.AppLogger
+import com.vegamstories.app.domain.repository.SettingsRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vegamstories.app.domain.model.AppLanguage
@@ -42,7 +43,17 @@ class SettingsViewModel @Inject constructor(
     getReaderSettings: GetReaderSettingsUseCase,
     private val updateReaderSettings: UpdateReaderSettingsUseCase,
     private val logExporter: LogExporter,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
+
+    /** Developer: the intro plays again, then [then] (the screen restarts, so it plays now). */
+    fun replayIntro(then: () -> Unit) {
+        log.i("$TAG: User: replay the intro")
+        viewModelScope.launch {
+            settings.replayIntro()
+            then()
+        }
+    }
 
     private val log = AppLogger(TAG)
 

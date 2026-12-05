@@ -60,8 +60,8 @@ import com.vegamstories.app.ui.theme.ReadGreen
 
 /**
  * Grid card used on Home, Favorites and Search: the cover, with the likes on its bottom left (the
- * heart here only shows them; liking happens in the reader), a green tick in its top right once
- * the story's been read, and the category under it ([showCategory]). The cover carries the title.
+ * heart here only shows them; liking happens in the reader), and the category under it
+ * ([showCategory]). The cover carries the title. Stories already read leave Home for Read stories.
  *
  * Tapped, it opens the story. Held, it leans towards the finger and lifts with a shadow, and its
  * cover swings open a little on the story's first page, a peek; let go, it closes (see [CoverPress]).
@@ -138,7 +138,7 @@ fun StoryCard(
                     tint = Color.White,
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(top = 8.dp, end = if (story.isRead) ReadTickSize else 8.dp)
+                        .padding(top = 8.dp, end = 8.dp)
                         .clip(RoundedCornerShape(6.dp))
                         .background(Color.Black.copy(alpha = 0.5f))
                         .padding(2.dp)
@@ -172,15 +172,6 @@ fun StoryCard(
                 )
             }
             }
-            // Read: the green tick right on the card's top right corner, half outside it. Here, not on
-            // the cover, which clips what's outside it (and swings open in a peek).
-            if (story.isRead) {
-                ReadTick(
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .offset(x = ReadTickSize / 5, y = -ReadTickSize / 5),
-                )
-            }
         }
         // The title's on the cover itself (and read out from it), so it isn't repeated here.
         /*Text(
@@ -202,32 +193,6 @@ fun StoryCard(
         }
     }
 }
-
-/** Read: a white tick in a green circle, ringed in white so it shows on any cover. */
-@Composable
-private fun ReadTick(modifier: Modifier = Modifier) {
-    val read = stringResource(R.string.read_badge)
-    Box(
-        modifier = modifier
-            .size(ReadTickSize)
-            .shadow(3.dp, CircleShape)
-            .background(Color.White, CircleShape)
-            .padding(1.5.dp)
-            .background(ReadGreen, CircleShape)
-            .semantics { contentDescription = read },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_check),
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(15.dp),
-        )
-    }
-}
-
-/** The read tick's size: its middle sits on the card's corner, so half of it is outside. */
-private val ReadTickSize = 24.dp
 
 /** The likes on a cover: the heart (red once liked) and the count, on a dark pill so they show on any picture. */
 @Composable

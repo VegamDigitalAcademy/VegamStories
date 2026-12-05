@@ -78,6 +78,20 @@ class SettingsRepositoryImpl @Inject constructor(
         log.i("$TAG: New story alerts ${if (enabled) "on" else "off"}")
     }
 
+    override val introShown: Flow<Boolean> = prefs
+        .map { it[INTRO_SHOWN] ?: false }
+        .distinctUntilChanged()
+
+    override suspend fun setIntroShown() {
+        dataStore.edit { it[INTRO_SHOWN] = true }
+        log.i("$TAG: Intro shown")
+    }
+
+    override suspend fun replayIntro() {
+        dataStore.edit { it.remove(INTRO_SHOWN) }
+        log.i("$TAG: Intro will play again")
+    }
+
     override suspend fun getLastSeenStory(): SeenStory? {
         val p = prefs.first()
         val id = p[LAST_SEEN_STORY_ID] ?: return null
@@ -143,6 +157,7 @@ class SettingsRepositoryImpl @Inject constructor(
         val READER_AUTO_TURN_SECONDS = intPreferencesKey("reader_auto_turn_seconds_v2")
         val READER_PAGE_TURN_HINT_SHOWN = booleanPreferencesKey("reader_page_turn_hint_shown")
         val NEW_STORY_ALERTS = booleanPreferencesKey("new_story_alerts")
+        val INTRO_SHOWN = booleanPreferencesKey("intro_shown")
         val LAST_SEEN_STORY_ID = stringPreferencesKey("last_seen_story_id")
         val LAST_SEEN_STORY_PUBLISHED_AT = longPreferencesKey("last_seen_story_published_at")
     }

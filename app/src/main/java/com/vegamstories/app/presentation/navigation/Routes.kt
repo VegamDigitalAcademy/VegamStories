@@ -19,6 +19,13 @@ import kotlinx.serialization.Serializable
 @Serializable data object BookshelfRoute
 @Serializable data object SearchRoute
 @Serializable data object SettingsRoute
+/** Menu → Profile: the avatar, name, favorites and stories read. */
+@Serializable data object ProfileRoute
+/**
+ * Making or changing the profile. [storyId]: asked for to read that story (after the first one),
+ * which opens once the profile is made.
+ */
+@Serializable data class ProfileSetupRoute(val storyId: String? = null)
 /** Settings → API calls, in debug builds only. */
 @Serializable data object ApiCallsRoute
 

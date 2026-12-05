@@ -227,4 +227,59 @@
     <string name="share_logs_action">పంపండి</string>
     <string name="share_logs_failed">లాగ్‌లను సిద్ధం చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
     <string name="share_logs_subject">వేగం కథలు – యాప్ లాగ్‌లు</string>
+    <!-- Profile (username + avatar) -->
+    <string name="profile_create_title">మీ ప్రొఫైల్ సృష్టించండి</string>
+    <string name="profile_edit_title">ప్రొఫైల్ మార్చండి</string>
+    <string name="profile_create_subtitle">ఒక అవతార్, ఒక యూజర్‌నేమ్ ఎంచుకోండి. మీ ఇష్టమైనవి, చదివిన కథలు మీ ప్రొఫైల్‌తో సేవ్ అవుతాయి.</string>
+    <string name="profile_create_to_read_on">ఇంకా చదవడానికి మీ ప్రొఫైల్ సృష్టించండి: ఒక అవతార్, ఒక యూజర్‌నేమ్ ఎంచుకోండి. ఒక్క క్షణం చాలు.</string>
+    <string name="profile_choose_avatar">అవతార్ ఎంచుకోండి</string>
+    <string name="profile_choose_username">యూజర్‌నేమ్ ఎంచుకోండి</string>
+    <string name="profile_username_hint">username</string>
+    <string name="profile_username_rules">3–20 ఇంగ్లీష్ అక్షరాలు, అంకెలు లేదా _</string>
+    <string name="profile_username_too_short">కనీసం %1$d అక్షరాలు</string>
+    <string name="profile_username_too_long">గరిష్ఠంగా %1$d అక్షరాలు</string>
+    <string name="profile_username_bad_characters">ఇంగ్లీష్ అక్షరాలు, అంకెలు, _ మాత్రమే</string>
+    <string name="profile_username_not_allowed">ఈ యూజర్‌నేమ్ అనుమతించబడదు. వేరేది ప్రయత్నించండి.</string>
+    <string name="profile_username_available">✓ అందుబాటులో ఉంది</string>
+    <string name="profile_username_taken">ఇప్పటికే తీసుకున్నారు. వేరేది ప్రయత్నించండి.</string>
+    <string name="profile_username_taken_try">ఇప్పటికే తీసుకున్నారు. వీటిలో ఒకటి ప్రయత్నించండి:</string>
+    <string name="profile_username_unchecked">చూడలేకపోయాం: ఇంటర్నెట్ లేదు</string>
+    <string name="profile_needs_internet">ఇంటర్నెట్ కావాలి. కనెక్ట్ చేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="profile_save">సేవ్ చేయండి</string>
+    <string name="profile_stat_favorites">ఇష్టమైనవి</string>
+    <string name="profile_stat_read">చదివిన కథలు</string>
+    <string name="profile_delete">ప్రొఫైల్ తొలగించండి</string>
+    <string name="profile_delete_title">మీ ప్రొఫైల్ తొలగించాలా?</string>
+    <string name="profile_delete_body">మీ యూజర్‌నేమ్, మా సర్వర్‌లో ఉన్న మీ ఇష్టమైనవి, చదివిన కథల కాపీ తొలగించబడతాయి. ఈ ఫోన్‌లోని కథలు అలాగే ఉంటాయి.</string>
+    <string name="profile_delete_confirm">తొలగించండి</string>
+    <string name="menu_profile_create">మీ ప్రొఫైల్ సృష్టించండి</string>
+    <string name="intro_skip">దాటవేయి</string>
+    <!-- Daily reading streak (🔥) -->
+    <plurals name="cd_streak">
+        <item quantity="one">చదువుల వరుస: %d రోజు</item>
+        <item quantity="other">చదువుల వరుస: %d రోజులు</item>
+    </plurals>
+    <string name="streak_days">%d రోజుల వరుస</string>
+    <plurals name="streak_days_short">
+        <item quantity="one">%d రోజు</item>
+        <item quantity="other">%d రోజులు</item>
+    </plurals>
+    <string name="streak_read_today">ఈరోజు చదివేశారు. రేపు కలుద్దాం!</string>
+    <string name="streak_keep_going">మీ వరుస కొనసాగాలంటే ఈరోజు చదవండి</string>
+    <string name="streak_start">ప్రతిరోజూ చదివి వరుసను పెంచుకోండి</string>
+    <string name="streak_pages_today">ఈరోజు %2$d లో %1$d పేజీలు</string>
+    <string name="streak_best">అత్యుత్తమం</string>
+    <string name="streak_next">తదుపరి లక్ష్యం</string>
+    <string name="streak_next_value">%1$d రోజులు (ఇంకా %2$d)</string>
+    <string name="streak_how">%d పేజీలు చదివినా, ఒక కథ పూర్తి చేసినా ఆ రోజు లెక్కలోకి వస్తుంది.</string>
+    <string name="streak_milestone_title">వరుసగా %d రోజులు!</string>
+    <string name="streak_milestone_message">ప్రతిరోజూ చదువుతున్నారు. ఇలాగే కొనసాగించండి!</string>
+    <string name="streak_milestone_ok">సూపర్!</string>
+    <string name="streak_tab_mine">నా వరుస</string>
+    <string name="streak_tab_leaderboard">లీడర్‌బోర్డ్</string>
+    <string name="leaderboard_no_profile">లీడర్‌బోర్డ్‌లో చేరడానికి మెనూలో ప్రొఫైల్ చేసుకోండి. మీ యూజర్‌నేమ్, అవతార్ మాత్రమే కనిపిస్తాయి.</string>
+    <string name="leaderboard_no_internet">లీడర్‌బోర్డ్‌కి ఇంటర్నెట్ కావాలి.</string>
+    <string name="leaderboard_empty">ఇంకా ఎవరి వరుసా లేదు. ఈరోజు చదివి మొదటివారు అవ్వండి!</string>
+    <string name="leaderboard_you">%s (మీరు)</string>
+    <string name="leaderboard_best">అత్యుత్తమం: %d</string>
 </resources>

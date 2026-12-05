@@ -41,8 +41,8 @@ android {
         applicationId = "com.vegamstories.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.0.3"
+        versionCode = 6
+        versionName = "1.0.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -59,6 +59,9 @@ android {
         buildConfigField("String", "CATALOGUE_URL", "\"https://media.vegamstories.com/catalogue/v1.json\"")
         // Real Supabase data when the keys are present, dummy data otherwise.
         buildConfigField("boolean", "USE_FAKE_BACKEND", (!hasSupabase).toString())
+        // Profiles (username + avatar): after the first story, a profile is needed to read on.
+        // false = the app works as before: no profile screens, nothing asked.
+        buildConfigField("boolean", "PROFILES_ENABLED", "true")
     }
 
     signingConfigs {

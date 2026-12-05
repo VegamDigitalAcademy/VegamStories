@@ -58,4 +58,9 @@ class FakeLibraryDao(likeCounts: Map<String, Int> = emptyMap()) : LibraryDao {
     override fun observeBookmarks(storyId: String): Flow<List<BookmarkEntity>> = emptyFlow()
     override suspend fun upsertBookmark(entity: BookmarkEntity) = Unit
     override suspend fun deleteBookmarks(entities: List<BookmarkEntity>) = Unit
+    override fun observeFavoriteCount(): Flow<Int> = emptyFlow()
+    override fun observeCompletedCount(): Flow<Int> = emptyFlow()
+    override suspend fun countOtherStoriesStarted(storyId: String) = 0
+    override suspend fun getAllFavorites() = favorites.values.toList()
+    override suspend fun getAllProgress() = emptyList<ReadingProgressEntity>()
 }

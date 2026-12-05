@@ -153,6 +153,16 @@ class FakeSettingsRepository(readerSettings: ReaderSettings = ReaderSettings()) 
     override suspend fun setLastSeenStory(story: SeenStory) {
         lastSeenStory = story
     }
+
+    override val introShown = MutableStateFlow(false)
+
+    override suspend fun setIntroShown() {
+        introShown.value = true
+    }
+
+    override suspend fun replayIntro() {
+        introShown.value = false
+    }
 }
 
 class FakeContentLanguageRepository(

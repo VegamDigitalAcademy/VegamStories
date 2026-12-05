@@ -32,6 +32,7 @@ import com.vegamstories.app.testutil.APP_LANGUAGE
 import com.vegamstories.app.testutil.FakeLibraryRepository
 import com.vegamstories.app.testutil.FakeSettingsRepository
 import com.vegamstories.app.testutil.FakeStoryRepository
+import com.vegamstories.app.testutil.FakeStreakRepository
 import com.vegamstories.app.testutil.MainDispatcherRule
 import com.vegamstories.app.testutil.testStory
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -63,6 +64,7 @@ class ReaderViewModelTest {
     private val stories = FakeStoryRepository()
     private val library = FakeLibraryRepository()
     private val settings = FakeSettingsRepository()
+    private val streak = FakeStreakRepository()
 
     /** "moral-1": 4 comic pages, optionally [text] and reading [progress]. */
     private fun story(progress: ReadingProgress? = null, text: Boolean = false) =
@@ -102,6 +104,7 @@ class ReaderViewModelTest {
         getStoryBookmarks = GetStoryBookmarksUseCase(library),
         addBookmark = AddBookmarkUseCase(library),
         removeBookmarks = RemoveBookmarksUseCase(library),
+        streak = streak,
         ioDispatcher = mainDispatcher.dispatcher,
     )
 
@@ -297,5 +300,48 @@ class ReaderViewModelTest {
         )
         assertEquals(expected, settings.readerSettings.value)
         assertEquals(expected, viewModel.uiState.value.settings)
+    }
+
+    @Test
+    fun `opening a story counts no pages for the streak, each new page further on does`() = runTest {
+        saved(story())
+        val viewModel = readerViewModel()
+        watch(viewModel)
+
+        viewModel.onPageChanged(0) // where it opened
+        assertEquals(0, streak.pagesRead)
+
+        viewModel.onPageChanged(1)
+        viewModel.onPageChanged(2)
+        viewModel.onPageChanged(1) // back a page
+        viewModel.onPageChanged(2) // and forward again: read already
+        assertEquals(2, streak.pagesRead)
+        assertEquals(0, streak.storiesFinished)
+    }
+
+    @Test
+    fun `reaching the last page finishes the story for the streak, once`() = runTest {
+        saved(story())
+        val viewModel = readerViewModel()
+        watch(viewModel)
+
+        viewModel.onPageChanged(0)
+        viewModel.onPageChanged(3) // the last comic page
+        viewModel.onPageChanged(4) // the like page after it
+
+        assertEquals(1, streak.storiesFinished)
+    }
+
+    @Test
+    fun `each new screen of text counts as a page for the streak`() = runTest {
+        saved(story(text = true))
+        val viewModel = readerViewModel()
+        watch(viewModel)
+
+        viewModel.onTextProgress(0, 2)
+        viewModel.onTextProgress(1, 2)
+
+        assertEquals(1, streak.pagesRead)
+        assertEquals(1, streak.storiesFinished)
     }
 }

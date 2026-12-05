@@ -5,7 +5,12 @@ import com.vegamstories.app.data.remote.api.StoryApi
 import com.vegamstories.app.data.remote.datasource.CatalogueUpdate
 import com.vegamstories.app.data.remote.datasource.NetworkStoryRemoteDataSource
 import com.vegamstories.app.data.remote.dto.CataloguePointerDto
+import com.vegamstories.app.data.remote.dto.DeleteProfileRequest
 import com.vegamstories.app.data.remote.dto.LanguageDto
+import com.vegamstories.app.data.remote.dto.ProfileDto
+import com.vegamstories.app.data.remote.dto.SaveProfileRequest
+import com.vegamstories.app.data.remote.dto.SyncProfileLibraryRequest
+import com.vegamstories.app.data.remote.dto.UsernameAvailableRequest
 import com.vegamstories.app.data.remote.dto.SetStoryLikeRequest
 import com.vegamstories.app.data.remote.dto.StoryLikeCountRow
 import com.vegamstories.app.data.remote.dto.SupabaseCatalogueDto
@@ -52,6 +57,10 @@ class CatalogueCheckTest {
         override suspend fun getLikeCounts(select: String, isPublished: String) =
             listOf(StoryLikeCountRow("moral-1", 7), StoryLikeCountRow("moral-2", 0))
         override suspend fun setStoryLike(body: SetStoryLikeRequest) = 0
+        override suspend fun usernameAvailable(body: UsernameAvailableRequest) = true
+        override suspend fun saveProfile(body: SaveProfileRequest) = ProfileDto(body.username, body.avatar)
+        override suspend fun deleteProfile(body: DeleteProfileRequest) = Unit
+        override suspend fun syncProfileLibrary(body: SyncProfileLibraryRequest) = Unit
     }
 
     private val v2 = CataloguePointerDto(version = "v2", url = "https://media.example.com/catalogue/v1/v2.json")

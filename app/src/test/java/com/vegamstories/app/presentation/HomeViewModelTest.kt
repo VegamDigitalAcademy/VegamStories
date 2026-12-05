@@ -3,6 +3,7 @@ package com.vegamstories.app.presentation
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vegamstories.app.domain.model.Category
+import com.vegamstories.app.domain.model.ReadingProgress
 import com.vegamstories.app.domain.usecase.CheckForNewStoryUseCase
 import com.vegamstories.app.domain.usecase.GetCategoriesUseCase
 import com.vegamstories.app.domain.usecase.GetContentLanguagesUseCase
@@ -89,6 +90,18 @@ class HomeViewModelTest {
 
         assertEquals("Tenali", viewModel.uiState.value.selectedCategory?.name)
         assertEquals(listOf("tenali-1"), viewModel.storyIds)
+    }
+
+    @Test
+    fun `stories already read leave Home, for Read stories`() = runTest {
+        stories.stories.value = listOf(
+            testStory("moral-2", publishedAt = 2),
+            testStory("moral-1").copy(progress = ReadingProgress("moral-1", lastPageIndex = 2, totalPages = 3, isCompleted = true, updatedAt = 0L)),
+        )
+        val viewModel = homeViewModel()
+        watch(viewModel)
+
+        assertEquals(listOf("moral-2"), viewModel.storyIds)
     }
 
     @Test

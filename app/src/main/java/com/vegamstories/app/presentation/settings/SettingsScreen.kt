@@ -153,6 +153,7 @@ fun SettingsScreen(
         onShareLogs = { showShareLogs = true },
         // The Developer section (API calls) is for debug builds only.
         onOpenApiCalls = onOpenApiCalls.takeIf { BuildConfig.DEBUG },
+        onReplayIntro = { viewModel.replayIntro { (context as? android.app.Activity)?.recreate() } }.takeIf { BuildConfig.DEBUG },
         onBack = onBack,
     )
 }
@@ -219,6 +220,8 @@ fun SettingsContent(
     onShareLogs: () -> Unit = {},
     /** Settings → API calls; null (release builds) hides the Developer section. */
     onOpenApiCalls: (() -> Unit)? = null,
+    /** Developer: play the mascot intro again. Debug builds only. */
+    onReplayIntro: (() -> Unit)? = null,
 ) {
     Scaffold(
         topBar = { BackTopBar(title = stringResource(R.string.menu_settings), onBack = onBack) },
@@ -345,6 +348,13 @@ fun SettingsContent(
                     subtitle = stringResource(R.string.settings_api_calls_desc),
                     onClick = onOpenApiCalls,
                 )
+                if (onReplayIntro != null) {
+                    ActionRow(
+                        title = stringResource(R.string.settings_replay_intro),
+                        subtitle = stringResource(R.string.settings_replay_intro_desc),
+                        onClick = onReplayIntro,
+                    )
+                }
             }
             Spacer(Modifier.height(16.dp))
         }

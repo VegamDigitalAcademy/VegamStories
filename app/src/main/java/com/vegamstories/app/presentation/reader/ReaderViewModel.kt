@@ -47,6 +47,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.vegamstories.app.domain.repository.StreakRepository
 import javax.inject.Inject
 
 private const val TAG = "ReaderViewModel"
@@ -115,6 +116,7 @@ class ReaderViewModel @Inject constructor(
     getStoryBookmarks: GetStoryBookmarksUseCase,
     private val addBookmark: AddBookmarkUseCase,
     private val removeBookmarks: RemoveBookmarksUseCase,
+    private val streak: StreakRepository,
     @IoDispatcher ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
 
@@ -219,6 +221,7 @@ class ReaderViewModel @Inject constructor(
         reachedPosition = if (pagerIndex >= pageCount) "the end (like page)" else "comic page ${pagerIndex + 1} of $pageCount"
         log.d("$TAG: Page: $reachedPosition")
         viewModelScope.launch { saveReadingProgress(storyId, pagerIndex, pageCount) }
+        countForStreak(StoryFormat.COMIC, pagerIndex, finished = pagerIndex >= pageCount - 1)
     }
 
     /** Read tab: [paragraphIndex] is the last paragraph on screen; the last one finishes the story. */
@@ -226,6 +229,27 @@ class ReaderViewModel @Inject constructor(
         reachedPosition = "paragraph ${paragraphIndex + 1} of $paragraphCount of the text"
         log.d("$TAG: Text: $reachedPosition")
         viewModelScope.launch { saveReadingProgress(storyId, paragraphIndex, paragraphCount) }
+        countForStreak(StoryFormat.TEXT, paragraphIndex, finished = paragraphIndex >= paragraphCount - 1)
+    }
+
+    /** The furthest place reached in each format this time; the first report is where it opened. */
+    private val furthest = mutableMapOf<StoryFormat, Int>()
+    private var finishCounted = false
+
+    /**
+     * The reading streak: each new page further on (a comic page, or a screen of text) is a page
+     * read, and reaching the end finishes the story. Opening a story, or going back, counts nothing.
+     */
+    private fun countForStreak(format: StoryFormat, position: Int, finished: Boolean) {
+        val before = furthest[format]
+        if (before == null || position > before) furthest[format] = position
+        if (before == null || position <= before) return
+        val endedNow = finished && !finishCounted
+        if (endedNow) finishCounted = true
+        viewModelScope.launch {
+            streak.onPagesRead()
+            if (endedNow) streak.onStoryFinished()
+        }
     }
 
     /** Switches tab and remembers it for the next story. */

@@ -92,3 +92,58 @@ data class SupabaseCatalogueDto(
     @SerialName("stories") val stories: List<SupabaseStoryRow>,
     @SerialName("languages") val languages: List<LanguageDto> = emptyList(),
 )
+
+// ---------- Profiles (supabase/migrations/008_profiles.sql) ----------
+
+/** Arguments of username_available(): is [username] free (this device's own name counts as free)? */
+@Serializable
+data class UsernameAvailableRequest(
+    @SerialName("p_username") val username: String,
+    @SerialName("p_device_id") val deviceId: String,
+)
+
+/** Arguments of save_profile(): creates or changes this device's profile. */
+@Serializable
+data class SaveProfileRequest(
+    @SerialName("p_device_id") val deviceId: String,
+    @SerialName("p_username") val username: String,
+    @SerialName("p_avatar") val avatar: String,
+)
+
+/** What save_profile() returns: the profile as saved. */
+@Serializable
+data class ProfileDto(
+    @SerialName("username") val username: String,
+    @SerialName("avatar") val avatar: String,
+)
+
+/** Arguments of delete_profile(). */
+@Serializable
+data class DeleteProfileRequest(
+    @SerialName("p_device_id") val deviceId: String,
+)
+
+/** Arguments of sync_profile_library(): the phone's favorites and reads, replacing the server's copy. */
+@Serializable
+data class SyncProfileLibraryRequest(
+    @SerialName("p_device_id") val deviceId: String,
+    @SerialName("p_favorites") val favorites: List<FavoriteSyncDto>,
+    @SerialName("p_reads") val reads: List<ReadSyncDto>,
+)
+
+@Serializable
+data class FavoriteSyncDto(
+    @SerialName("story_id") val storyId: String,
+    /** Epoch milliseconds. */
+    @SerialName("added_at") val addedAt: Long,
+)
+
+@Serializable
+data class ReadSyncDto(
+    @SerialName("story_id") val storyId: String,
+    @SerialName("completed") val completed: Boolean,
+    @SerialName("last_page") val lastPage: Int,
+    @SerialName("total_pages") val totalPages: Int,
+    /** Epoch milliseconds. */
+    @SerialName("updated_at") val updatedAt: Long,
+)

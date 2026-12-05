@@ -25,6 +25,17 @@ import com.vegamstories.app.presentation.history.HistoryScreen
 import com.vegamstories.app.presentation.home.HomeScreen
 import com.vegamstories.app.presentation.info.InfoScreen
 import com.vegamstories.app.presentation.menu.MenuScreen
+import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import com.vegamstories.app.presentation.profile.LocalNavAnimatedVisibilityScope
+import com.vegamstories.app.presentation.profile.LocalSharedTransitionScope
+import com.vegamstories.app.presentation.profile.MenuProfileViewModel
+import com.vegamstories.app.presentation.profile.ProfileScreen
+import com.vegamstories.app.presentation.profile.ProfileSetupScreen
 import com.vegamstories.app.presentation.reader.ReaderScreen
 import com.vegamstories.app.presentation.reader.animationsOn
 import com.vegamstories.app.presentation.search.SearchScreen
@@ -32,6 +43,7 @@ import com.vegamstories.app.presentation.settings.ApiCallsScreen
 import com.vegamstories.app.presentation.settings.SettingsScreen
 import com.vegamstories.app.presentation.shortcuts.ShortcutTarget
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun VegamNavHost(
     navController: NavHostController,
@@ -43,11 +55,20 @@ fun VegamNavHost(
     canOpenStory: suspend (storyId: String) -> Boolean = { true },
     /** A story that can't be opened without internet was asked for. */
     onStoryNeedsInternet: () -> Unit = {},
+    /** Opening this story needs a profile first (after the first story; see needsProfileToOpen). */
+    needsProfile: suspend (storyId: String) -> Boolean = { false },
 ) {
-    // Every way into a story checks it can open first (no internet, not saved: say so instead).
+    // Every way into a story checks it can open first: a profile is needed (make one, then the
+    // story opens), or no internet and not saved (say so instead).
     val scope = rememberCoroutineScope()
     val whenOpenable: (storyId: String, open: () -> Unit) -> Unit = { id, open ->
-        scope.launch { if (canOpenStory(id)) open() else onStoryNeedsInternet() }
+        scope.launch {
+            when {
+                needsProfile(id) -> navController.navigate(ProfileSetupRoute(storyId = id)) { launchSingleTop = true }
+                canOpenStory(id) -> open()
+                else -> onStoryNeedsInternet()
+            }
+        }
     }
     // From its card, the card's picture grows into the reader first (StoryOpener).
     val storyOpener = LocalStoryOpener.current
@@ -56,10 +77,13 @@ fun VegamNavHost(
         whenOpenable(id) { storyOpener.open(id, animates) { navController.navigate(ReaderRoute(id)) } }
     }
 
+    // Shared elements between screens: Menu's avatar and name grow into the profile (profileShared).
+    SharedTransitionLayout(modifier) {
+    CompositionLocalProvider(LocalSharedTransitionScope provides this) {
     NavHost(
         navController = navController,
         startDestination = HomeRoute(),
-        modifier = modifier,
+        modifier = Modifier.fillMaxSize(),
         // See NavTransitions.kt: slide + fade for screens, fade-through for tabs.
         enterTransition = { enterTransition() },
         exitTransition = { exitTransition() },
@@ -82,14 +106,50 @@ fun VegamNavHost(
             AboveBottomBar { DownloadsScreen(onStoryClick = openStory) }
         }
         composable<MenuRoute> {
-            AboveBottomBar {
+            val menuProfile: MenuProfileViewModel = hiltViewModel()
+            val profile by menuProfile.profile.collectAsStateWithLifecycle()
+            AboveBottomBar(this) {
                 MenuScreen(
+                    profile = profile,
                     onBack = { navController.navigateToTopLevel(TopLevelDestination.HOME) },
+                    onProfile = { navController.navigate(ProfileRoute) },
                     onHistory = { navController.navigate(HistoryRoute) },
                     onBookmarks = { navController.navigate(BookmarksRoute) },
                     onBookshelf = { navController.navigate(BookshelfRoute) },
                     onSettings = { navController.navigate(SettingsRoute) },
                     onInfoPage = { page -> navController.navigate(InfoRoute(page.name)) },
+                )
+            }
+        }
+        if (BuildConfig.PROFILES_ENABLED) {
+            composable<ProfileRoute> {
+                AboveBottomBar(this) {
+                    ProfileScreen(
+                        onBack = navController::popBackStack,
+                        onEdit = { navController.navigate(ProfileSetupRoute()) },
+                    )
+                }
+            }
+            composable<ProfileSetupRoute> {
+                ProfileSetupScreen(
+                    onBack = navController::popBackStack,
+                    onSaved = { storyId ->
+                        if (storyId == null) {
+                            navController.popBackStack()
+                        } else {
+                            // Made to read on: the story opens in its place (Back goes where you were).
+                            scope.launch {
+                                if (canOpenStory(storyId)) {
+                                    navController.navigate(ReaderRoute(storyId)) {
+                                        popUpTo<ProfileSetupRoute> { inclusive = true }
+                                    }
+                                } else {
+                                    navController.popBackStack()
+                                    onStoryNeedsInternet()
+                                }
+                            }
+                        }
+                    },
                 )
             }
         }
@@ -144,6 +204,8 @@ fun VegamNavHost(
             )
         }
     }
+    }
+    }
 
     // App opened from an app-icon shortcut or the widget. Runs after NavHost has set the graph.
     LaunchedEffect(shortcutTarget) {
@@ -154,7 +216,11 @@ fun VegamNavHost(
             }
             ShortcutTarget.Search -> navController.navigate(SearchRoute) { launchSingleTop = true }
             // From the widget: the story over Home, so Back lands on Home.
-            is ShortcutTarget.Story -> if (canOpenStory(shortcutTarget.storyId)) {
+            is ShortcutTarget.Story -> if (needsProfile(shortcutTarget.storyId)) {
+                navController.navigate(ProfileSetupRoute(storyId = shortcutTarget.storyId)) {
+                    popUpTo(navController.graph.findStartDestination().id)
+                }
+            } else if (canOpenStory(shortcutTarget.storyId)) {
                 navController.navigate(ReaderRoute(shortcutTarget.storyId)) {
                     popUpTo(navController.graph.findStartDestination().id)
                 }
@@ -173,8 +239,14 @@ fun VegamNavHost(
  * screen changes size while the bar slides in or out.
  */
 @Composable
-private fun AboveBottomBar(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().glassBottomBarSpace()) { content() }
+private fun AboveBottomBar(
+    /** The destination's enter/exit animation, for screens with shared elements (profileShared). */
+    animatedScope: AnimatedVisibilityScope? = null,
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides animatedScope) {
+        Box(Modifier.fillMaxSize().glassBottomBarSpace()) { content() }
+    }
 }
 
 /**

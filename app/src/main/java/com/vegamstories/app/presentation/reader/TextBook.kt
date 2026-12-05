@@ -433,7 +433,7 @@ private val WireNight = Color(0xFF9A9A9E)
  * A spiral binding down the page's left edge, like a notebook: a punched hole every [SpiralStep]
  * and a coil of wire through each, looping out past the edge and back in.
  */
-private fun DrawScope.drawSpiral(pageLeft: Float, pageBottom: Float, night: Boolean) {
+internal fun DrawScope.drawSpiral(pageLeft: Float, pageBottom: Float, night: Boolean) {
     val step = SpiralStep.toPx()
     val holeX = pageLeft + 9.dp.toPx()
     val holeRadius = 2.6.dp.toPx()
@@ -463,6 +463,9 @@ private fun DrawScope.drawSpiral(pageLeft: Float, pageBottom: Float, night: Bool
         }
     }
 }
+
+/** Room left of a comic page for the spiral's wire, which loops out past the page's edge. */
+internal val SpiralRoom = 10.dp
 
 /** Space between the spiral's coils, and the paper left clear above the first and below the last. */
 private val SpiralStep = 22.dp

@@ -39,6 +39,7 @@ class LibraryRepositoryImpl @Inject constructor(
     private val storyDao: StoryDao,
     private val imagePrefetcher: ImagePrefetcher,
     private val likeSyncer: LikeSyncer,
+    private val librarySyncer: LibrarySyncer,
     private val contentLanguage: ContentLanguageRepository,
     @ApplicationScope private val appScope: CoroutineScope,
 ) : LibraryRepository {
@@ -80,6 +81,7 @@ class LibraryRepositoryImpl @Inject constructor(
     override suspend fun toggleFavorite(storyId: String): Boolean {
         val favorite = libraryDao.toggleFavorite(storyId, now())
         log.i("$TAG: ${if (favorite) "Added to" else "Removed from"} Favorites: $storyId")
+        librarySyncer.libraryChanged()
         return favorite
     }
 
@@ -134,11 +136,13 @@ class LibraryRepositoryImpl @Inject constructor(
                 updatedAt = now(),
             ),
         )
+        librarySyncer.libraryChanged()
     }
 
     override suspend fun clearReadingHistory() {
         libraryDao.clearProgress()
         log.i("$TAG: Reading history cleared")
+        librarySyncer.libraryChanged()
     }
 
     override fun observeBookmarks(): Flow<List<BookmarkItem>> =

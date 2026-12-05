@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vegamstories.app.presentation.offline.NoInternetDialog
 import com.vegamstories.app.presentation.offline.NoInternetNotice
 import com.vegamstories.app.presentation.offline.OfflineViewModel
+import com.vegamstories.app.presentation.profile.ProfileGateViewModel
 import com.vegamstories.app.presentation.reader.StoryClosingOverlay
 import com.vegamstories.app.presentation.reader.StoryOpeningOverlay
 import com.vegamstories.app.presentation.navigation.StoryOpener
@@ -41,6 +42,7 @@ import com.vegamstories.app.presentation.navigation.GlassBottomBar
 import com.vegamstories.app.presentation.navigation.LocalNewDownloads
 import com.vegamstories.app.presentation.navigation.NewDownloads
 import com.vegamstories.app.presentation.navigation.NAV_ANIM_MS
+import com.vegamstories.app.presentation.navigation.ProfileSetupRoute
 import com.vegamstories.app.presentation.navigation.ReaderRoute
 import com.vegamstories.app.presentation.navigation.SearchRoute
 import com.vegamstories.app.presentation.navigation.VegamNavHost
@@ -68,7 +70,11 @@ fun VegamApp(
     // The reader and search are full-screen; everything else keeps the bottom bar.
     // Visible before the first destination is known, since the app starts on Home.
     val showBottomBar = currentDestination == null ||
-        (!currentDestination.hasRoute(ReaderRoute::class) && !currentDestination.hasRoute(SearchRoute::class))
+        (
+            !currentDestination.hasRoute(ReaderRoute::class) &&
+                !currentDestination.hasRoute(SearchRoute::class) &&
+                !currentDestination.hasRoute(ProfileSetupRoute::class)
+            )
 
     var lastTabDestination by remember { mutableStateOf(currentDestination) }
     LaunchedEffect(currentDestination, showBottomBar) {
@@ -79,6 +85,7 @@ fun VegamApp(
     // No internet: said once each time the phone goes offline (not over a story being read), and
     // again when a story that isn't saved on the phone is asked for.
     val offline: OfflineViewModel = hiltViewModel()
+    val profileGate: ProfileGateViewModel = hiltViewModel()
     val online by offline.isOnline.collectAsStateWithLifecycle()
     var noInternet by remember { mutableStateOf<NoInternetNotice?>(null) }
     val inReader = currentDestination?.hasRoute(ReaderRoute::class) == true
@@ -117,6 +124,7 @@ fun VegamApp(
                 modifier = Modifier.fillMaxSize(),
                 canOpenStory = offline::canOpen,
                 onStoryNeedsInternet = { noInternet = NoInternetNotice.STORY_NOT_SAVED },
+                needsProfile = profileGate::needsProfile,
             )
         }
             AnimatedVisibility(

@@ -27,4 +27,12 @@ interface SettingsRepository {
     suspend fun getLastSeenStory(): SeenStory?
 
     suspend fun setLastSeenStory(story: SeenStory)
+
+    /** The mascot intro has been shown (or skipped): it plays once, on the first launch. */
+    val introShown: Flow<Boolean>
+
+    suspend fun setIntroShown()
+
+    /** Developer: the intro plays again on the next launch. */
+    suspend fun replayIntro()
 }

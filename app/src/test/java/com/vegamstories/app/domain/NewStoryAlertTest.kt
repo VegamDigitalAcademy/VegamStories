@@ -143,5 +143,9 @@ class NewStoryAlertTest {
         override suspend fun setLastSeenStory(story: SeenStory) {
             lastSeen = story
         }
+
+        override val introShown = flowOf(true)
+        override suspend fun setIntroShown() = Unit
+        override suspend fun replayIntro() = Unit
     }
 }

@@ -95,6 +95,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -1385,7 +1386,23 @@ private fun ReaderPage(
 ) {
     when {
         index < detail.pages.size -> {
-            ComicPage(page = detail.pages[index], modifier = Modifier.fillMaxWidth(), framed = !edgeToEdge)
+            if (edgeToEdge) {
+                // Page by page, the comic is bound like the Read tab's pages: a spiral down its left edge.
+                val night = bookColors().night
+                ComicPage(
+                    page = detail.pages[index],
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = SpiralRoom)
+                        .drawWithContent {
+                            drawContent()
+                            drawSpiral(pageLeft = 0f, pageBottom = size.height, night = night)
+                        },
+                    framed = false,
+                )
+            } else {
+                ComicPage(page = detail.pages[index], modifier = Modifier.fillMaxWidth(), framed = true)
+            }
             if (index == detail.pages.lastIndex) {
                 // The like page comes next; it also offers the next episode.
                 EndOfStory(

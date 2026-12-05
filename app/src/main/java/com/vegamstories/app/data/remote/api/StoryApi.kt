@@ -1,6 +1,11 @@
 package com.vegamstories.app.data.remote.api
 
+import com.vegamstories.app.data.remote.dto.DeleteProfileRequest
 import com.vegamstories.app.data.remote.dto.LanguageDto
+import com.vegamstories.app.data.remote.dto.ProfileDto
+import com.vegamstories.app.data.remote.dto.SaveProfileRequest
+import com.vegamstories.app.data.remote.dto.SyncProfileLibraryRequest
+import com.vegamstories.app.data.remote.dto.UsernameAvailableRequest
 import com.vegamstories.app.data.remote.dto.SetStoryLikeRequest
 import com.vegamstories.app.data.remote.dto.StoryLikeCountRow
 import com.vegamstories.app.data.remote.dto.SupabaseCategoryRow
@@ -55,4 +60,22 @@ interface StoryApi {
     /** Likes or unlikes a story for this device. Returns the story's new like count, e.g. `42`. */
     @POST("rpc/set_story_like")
     suspend fun setStoryLike(@Body body: SetStoryLikeRequest): Int
+
+    // ----- Profiles (supabase/migrations/008_profiles.sql) -----
+
+    /** Whether a username is free and allowed, e.g. `true`. */
+    @POST("rpc/username_available")
+    suspend fun usernameAvailable(@Body body: UsernameAvailableRequest): Boolean
+
+    /** Creates or changes this device's profile. HTTP 409 "username_taken" when someone has the name. */
+    @POST("rpc/save_profile")
+    suspend fun saveProfile(@Body body: SaveProfileRequest): ProfileDto
+
+    /** Deletes this device's profile with its favorites and reads. */
+    @POST("rpc/delete_profile")
+    suspend fun deleteProfile(@Body body: DeleteProfileRequest)
+
+    /** Replaces the server's copy of this device's favorites and reads. */
+    @POST("rpc/sync_profile_library")
+    suspend fun syncProfileLibrary(@Body body: SyncProfileLibraryRequest)
 }

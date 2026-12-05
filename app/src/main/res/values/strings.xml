@@ -235,6 +235,8 @@
     <string name="settings_developer_section" translatable="false">DEVELOPER</string>
     <string name="settings_api_calls" translatable="false">API calls</string>
     <string name="settings_api_calls_desc" translatable="false">How many times each API has been called</string>
+    <string name="settings_replay_intro" translatable="false">Replay intro</string>
+    <string name="settings_replay_intro_desc" translatable="false">Play the first-launch mascot intro again</string>
     <string name="api_calls_last_call" translatable="false">Last call</string>
     <string name="api_calls_api" translatable="false">API</string>
     <string name="api_calls_count" translatable="false">Count</string>
@@ -244,4 +246,59 @@
     <string name="api_calls_empty_message" translatable="false">Each call the app makes to the server is counted here.</string>
     <string name="share_logs_subject">Vegam Stories – app logs</string>
     <string name="support_email" translatable="false">supportvegamstories@gmail.com</string>
+    <!-- Profile (username + avatar) -->
+    <string name="profile_create_title">Create your profile</string>
+    <string name="profile_edit_title">Edit profile</string>
+    <string name="profile_create_subtitle">Pick an avatar and a username. Your favorites and stories read are saved with your profile.</string>
+    <string name="profile_create_to_read_on">To keep reading, create your profile: pick an avatar and a username. It only takes a moment.</string>
+    <string name="profile_choose_avatar">Choose an avatar</string>
+    <string name="profile_choose_username">Choose a username</string>
+    <string name="profile_username_hint">username</string>
+    <string name="profile_username_rules">3–20 letters, numbers or _</string>
+    <string name="profile_username_too_short">At least %1$d characters</string>
+    <string name="profile_username_too_long">At most %1$d characters</string>
+    <string name="profile_username_bad_characters">Only letters, numbers and _</string>
+    <string name="profile_username_not_allowed">This username isn\'t allowed. Try another.</string>
+    <string name="profile_username_available">✓ Available</string>
+    <string name="profile_username_taken">Already taken. Try another.</string>
+    <string name="profile_username_taken_try">Already taken. Try one of these:</string>
+    <string name="profile_username_unchecked">Couldn\'t check: no internet</string>
+    <string name="profile_needs_internet">Needs internet. Connect and try again.</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_stat_favorites">Favorites</string>
+    <string name="profile_stat_read">Stories read</string>
+    <string name="profile_delete">Delete profile</string>
+    <string name="profile_delete_title">Delete your profile?</string>
+    <string name="profile_delete_body">Your username and the copy of your favorites and stories read on our server will be deleted. Stories on this phone stay.</string>
+    <string name="profile_delete_confirm">Delete</string>
+    <string name="menu_profile_create">Create your profile</string>
+    <string name="intro_skip">Skip</string>
+    <!-- Daily reading streak (🔥) -->
+    <plurals name="cd_streak">
+        <item quantity="one">Reading streak: %d day</item>
+        <item quantity="other">Reading streak: %d days</item>
+    </plurals>
+    <string name="streak_days">%d day streak</string>
+    <plurals name="streak_days_short">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="streak_read_today">You\'ve read today. See you tomorrow!</string>
+    <string name="streak_keep_going">Read today to keep your streak going</string>
+    <string name="streak_start">Read every day to build a streak</string>
+    <string name="streak_pages_today">%1$d of %2$d pages today</string>
+    <string name="streak_best">Best</string>
+    <string name="streak_next">Next goal</string>
+    <string name="streak_next_value">%1$d days (%2$d to go)</string>
+    <string name="streak_how">A day counts when you read %d pages or finish a story.</string>
+    <string name="streak_milestone_title">%d days in a row!</string>
+    <string name="streak_milestone_message">You\'ve read every day. Keep it going!</string>
+    <string name="streak_milestone_ok">Super!</string>
+    <string name="streak_tab_mine">My streak</string>
+    <string name="streak_tab_leaderboard">Leaderboard</string>
+    <string name="leaderboard_no_profile">Make a profile in Menu to join the leaderboard. Only your username and avatar are shown.</string>
+    <string name="leaderboard_no_internet">The leaderboard needs the internet.</string>
+    <string name="leaderboard_empty">No streaks yet. Read today and be the first!</string>
+    <string name="leaderboard_you">%s (you)</string>
+    <string name="leaderboard_best">Best: %d</string>
 </resources>

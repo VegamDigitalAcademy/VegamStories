@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -57,7 +58,8 @@ class HomeViewModel @Inject constructor(
     private val events = Channel<HomeEvent>(Channel.BUFFERED)
     val eventFlow = events.receiveAsFlow()
 
-    private val storiesFlow = selectedCategoryId.flatMapLatest { getStories(it) }
+    // Stories already read leave Home: they're in Menu → Read stories.
+    private val storiesFlow = selectedCategoryId.flatMapLatest { id -> getStories(id).map { all -> all.filterNot { it.isRead } } }
     private val continueReadingFlow = selectedCategoryId.flatMapLatest { getContinueReading(it) }
 
     val uiState: StateFlow<HomeUiState> = combine(

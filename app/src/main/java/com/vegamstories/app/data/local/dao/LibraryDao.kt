@@ -124,6 +124,23 @@ interface LibraryDao {
     @Query("DELETE FROM reading_progress")
     suspend fun clearProgress()
 
+    // ----- For the profile: counts, and a copy for the server (LibrarySyncer) -----
+    @Query("SELECT COUNT(*) FROM favorites")
+    fun observeFavoriteCount(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM reading_progress WHERE isCompleted = 1")
+    fun observeCompletedCount(): Flow<Int>
+
+    /** Stories opened in the reader other than [storyId]: the profile is asked for after the first. */
+    @Query("SELECT COUNT(*) FROM reading_progress WHERE storyId != :storyId")
+    suspend fun countOtherStoriesStarted(storyId: String): Int
+
+    @Query("SELECT * FROM favorites")
+    suspend fun getAllFavorites(): List<FavoriteEntity>
+
+    @Query("SELECT * FROM reading_progress")
+    suspend fun getAllProgress(): List<ReadingProgressEntity>
+
     // ----- Bookmarks -----
     @Query("SELECT * FROM bookmarks ORDER BY createdAt DESC")
     fun observeBookmarks(): Flow<List<BookmarkEntity>>

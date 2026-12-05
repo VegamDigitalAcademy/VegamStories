@@ -78,6 +78,9 @@ import com.vegamstories.app.presentation.components.fullWidthItem
 import com.vegamstories.app.presentation.preview.PreviewData
 import com.vegamstories.app.presentation.preview.PreviewTheme
 import com.vegamstories.app.presentation.preview.ScreenPreviews
+import com.vegamstories.app.presentation.streak.StreakButton
+import com.vegamstories.app.presentation.streak.StreakMilestoneHost
+import com.vegamstories.app.presentation.streak.StreakViewModel
 import com.vegamstories.app.presentation.preview.TeluguPreview
 
 /** Stateful entry point: wires the ViewModel to the stateless [HomeContent]. */
@@ -87,6 +90,7 @@ fun HomeScreen(
     onSearchClick: () -> Unit,
     onShowMessage: (String) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
+    streakViewModel: StreakViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -112,7 +116,9 @@ fun HomeScreen(
         onStoryClick = onStoryClick,
         onSearchClick = onSearchClick,
         onLanguageSelected = viewModel::onLanguageSelected,
+        streak = { StreakButton(streakViewModel) },
     )
+    StreakMilestoneHost(streakViewModel)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,6 +130,7 @@ fun HomeContent(
     onStoryClick: (String) -> Unit,
     onSearchClick: () -> Unit,
     onLanguageSelected: (String) -> Unit,
+    streak: @Composable () -> Unit = {},
 ) {
     Column(
         Modifier
@@ -134,6 +141,7 @@ fun HomeContent(
             languages = state.contentLanguages,
             onSearchClick = onSearchClick,
             onLanguageSelected = onLanguageSelected,
+            streak = streak,
         )
         CategoryTabs(
             categories = state.categories,
@@ -205,6 +213,7 @@ private fun HomeTopBar(
     languages: ContentLanguages?,
     onSearchClick: () -> Unit,
     onLanguageSelected: (String) -> Unit,
+    streak: @Composable () -> Unit = {},
 ) {
     Row(
         modifier = Modifier
@@ -221,6 +230,7 @@ private fun HomeTopBar(
             letterSpacing = 0.5.sp,
             modifier = Modifier.weight(1f),
         )
+        streak()
         IconButton(onClick = onSearchClick) {
             Icon(painterResource(R.drawable.ic_search), contentDescription = stringResource(R.string.cd_search))
         }

@@ -1,5 +1,6 @@
 package com.vegamstories.app.presentation.bookshelf
 
+import com.vegamstories.app.presentation.streak.StreakButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -109,13 +110,18 @@ fun BookshelfScreen(
     viewModel: BookshelfViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    BookshelfContent(state = state, onBack = onBack, onStoryClick = onStoryClick)
+    BookshelfContent(state = state, onBack = onBack, onStoryClick = onStoryClick, actions = { StreakButton() })
 }
 
 @Composable
-fun BookshelfContent(state: BookshelfUiState, onBack: () -> Unit, onStoryClick: (String) -> Unit) {
+fun BookshelfContent(
+    state: BookshelfUiState,
+    onBack: () -> Unit,
+    onStoryClick: (String) -> Unit,
+    actions: @Composable () -> Unit = {},
+) {
     Scaffold(
-        topBar = { BackTopBar(title = stringResource(R.string.bookshelf_title), onBack = onBack) },
+        topBar = { BackTopBar(title = stringResource(R.string.bookshelf_title), onBack = onBack, actions = { actions() }) },
         containerColor = Color.Transparent, // AppBackground shows through
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
